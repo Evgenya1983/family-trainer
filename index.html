@@ -16,8 +16,10 @@
       .btn-say { background-color: #e74c3c; color: white; }
       .btn-module { background-color: #9b59b6; color: white; display: block; width: 90%; margin: 8px auto; }
       .score { font-size: 20px; color: #2ecc71; font-weight: bold; margin-top: 15px; }
-      #errorList { margin-top: 20px; text-align: left; }
-      .error-item { background: #ffebee; padding: 8px; margin: 5px 0; border-left: 5px solid #f44336; }
+      #status { font-size: 15px; font-weight: bold; min-height: 20px; margin-top: 10px; }
+      .ok { color: #27ae60; }
+      .fail { color: #e74c3c; }
+      .progress { font-size: 14px; color: #7f8c8d; margin-bottom: 5px; }
     </style>
   </head>
   <body>
@@ -43,8 +45,11 @@
     <!-- Игровая часть -->
     <div id="game" class="card" style="display: none;">
       <h2 id="moduleTitle"></h2>
+      <p class="progress" id="progress"></p>
       <p id="ruWord"></p>
       <p id="enWord"></p>
+
+      <div id="status"></div>
 
       <button class="btn-listen" onclick="speak()">🔊 Послушать слово</button>
       <br>
@@ -129,15 +134,20 @@
       ];
 
       let currentModule = null;
+      let currentWords = [];   // слова текущего прохода (обычный или повтор ошибок)
       let currentIndex = 0;
       let score = 0;
       let playerName = "";
       let playerGrade = "";
-      let errors = []; // Сюда будем складывать слова, в которых ошиблись
+      let errors = [];         // словарь ошибок
+      let isReplay = false;    // идёт ли сейчас повтор ошибок
+      let totalTried = 0;      // сколько всего попыток
 
       const ruWordEl = document.getElementById('ruWord');
       const enWordEl = document.getElementById('enWord');
       const scoreEl = document.getElementById('score');
+      const statusEl = document.getElementById('status');
+      const progressEl = document.getElementById('progress');
 
       // Экран входа
       function startGame() {
@@ -155,7 +165,6 @@
         document.getElementById('modules').style.display = "block";
       }
 
-      // Кнопки модулей
       function buildModuleButtons() {
         const box = document.getElementById('moduleButtons');
         box.innerHTML = "";
@@ -170,9 +179,12 @@
 
       function startModule(i) {
         currentModule = modules[i];
+        currentWords = currentModule.words;
         currentIndex = 0;
         score = 0;
-        errors = []; // Очищаем список ошибок при старте нового модуля
+        totalTried = 0;
+        errors = [];
+        isReplay = false;
         document.getElementById('moduleTitle').innerText = currentModule.title;
         document.getElementById('modules').style.display = "none";
         document.getElementById('game').style.display = "block";
@@ -180,10 +192,27 @@
         updateWord();
       }
 
+      // Повтор только ошибочных слов
+      function startReplay() {
+        currentWords = errors.slice();
+        currentIndex = 0;
+        score = 0;
+        totalTried = 0;
+        errors = [];
+        isReplay = true;
+        document.getElementById('moduleTitle').innerText = "🔁 Повторяем сложные слова";
+        document.getElementById('game').style.display = "block";
+        scoreEl.innerText = score;
+        updateWord();
+      }
+
       function updateWord() {
-        const w = currentModule.words[currentIndex];
+        const w = currentWords[currentIndex];
         ruWordEl.innerText = w.ru;
         enWordEl.innerText = w.en;
+        progressEl.innerText = "Слово " + (currentIndex + 1) + " из " + currentWords.length;
+        statusEl.innerText = "";
+        statusEl.className = "";
       }
 
       // Озвучка слова
@@ -220,51 +249,80 @@
         recognition.onresult = (event) => {
           const spokenText = event.results[0][0].transcript.toLowerCase().trim();
           const correctText = enWordEl.innerText.toLowerCase();
+          const currentWord = currentWords[currentIndex];
+
+          totalTried++;
 
           if (spokenText.includes(correctText) || similar(spokenText, correctText)) {
             score++;
             scoreEl.innerText = score;
-            alert('Молодец! Ты сказала: ' + spokenText);
-
-            currentIndex++;
-            if (currentIndex >= currentModule.words.length) {
-              sendResults(currentModule.title, currentModule.words.length, score);
-              // после ОК возвращаемся к выбору модуля
-              document.getElementById('game').style.display = "none";
-              document.getElementById('modules').style.display = "block";
-            } else {
-              updateWord();
-            }
+            // Статус без окна — игра сразу идёт дальше
+            statusEl.innerText = "✅ Правильно! Ты сказала: " + spokenText;
+            statusEl.className = "ok";
           } else {
-            // ЗАПОМИНАЕМ ОШИБКУ
-            const currentWord = currentModule.words[currentIndex];
+            // Запоминаем ошибку и всё равно переходим дальше
             errors.push(currentWord);
-            alert('Не совсем. Я услышала: "' + spokenText + '". Попробуй сказать: ' + correctText);
+            statusEl.innerText = '❌ Я услышала: "' + spokenText + '". Правильно: ' + correctText;
+            statusEl.className = "fail";
+          }
+
+          // Переходим к следующему слову в любом случае
+          currentIndex++;
+          if (currentIndex >= currentWords.length) {
+            finishRound();
+          } else {
+            updateWord();
           }
         };
         recognition.onerror = (e) => {
-          alert('Ошибка распознавания: ' + e.error);
+          statusEl.innerText = 'Ошибка распознавания: ' + e.error;
+          statusEl.className = "fail";
         };
 
         recognition.start();
       }
 
-      // Результат для учителя + словарь ошибок
-      function sendResults(moduleTitle, total, correct) {
-        // Сначала показываем обычный результат
+      // Конец прохода: результат, ошибки и повтор
+      function finishRound() {
+        const total = currentWords.length;
+
+        if (isReplay) {
+          // Повтор завершён — возвращаемся к модулям
+          alert(
+            "🔁 Повтор завершён!\n\n" +
+            "Имя: " + playerName + "\n" +
+            "Правильно с 1-й попытки: " + score + " из " + total
+          );
+          isReplay = false;
+          backToModules();
+          return;
+        }
+
         alert(
           "🎉 Готово! Покажите или отправьте это сообщение учителю:\n\n" +
           "Имя: " + playerName + "\n" +
           "Класс: " + playerGrade + "\n" +
-          "Модуль: " + moduleTitle + "\n" +
-          "Слов пройдено: " + total + "\n" +
-          "Правильно: " + correct
+          "Модуль: " + currentModule.title + "\n" +
+          "Правильно: " + score + " из " + total
         );
 
-        // Если были ошибки — показываем словарь ошибок
         if (errors.length > 0) {
-          let errorText = "⚠️ Ты ошибся в этих словах. Попробуй повторить:\n\n";
-          errors.forEach(w => {
-            errorText += "- " + w.ru + " — " + w.en + "\n";
-          });
-          errorText += "\nНажми ОК — и я предложу тебе их повторить.";
+          let errorText = "⚠️ Слова, в которых ты ошибся:\n\n";
+          errors.forEach(w => { errorText += "• " + w.ru + " — " + w.en + "\n"; });
+          errorText += "\nСейчас повторим именно их!";
+          alert(errorText);
+          startReplay();
+        } else {
+          alert("🌟 Ни одной ошибки — идеально!");
+          backToModules();
+        }
+      }
+
+      function backToModules() {
+        document.getElementById('game').style.display = "none";
+        buildModuleButtons();
+        document.getElementById('modules').style.display = "block";
+      }
+    </script>
+  </body>
+</html>
