@@ -133,23 +133,17 @@
         updateWord(); // показываем первое слово
       }
 
-      // Отправка результатов в Google Таблицу
+          // Временная отправка: показываем результат для учителя
       function sendResults(total, correct) {
-        // ⚠️ ВСТАВЬ СЮДА URL ИЗ GOOGLE APPS SCRIPT (см. ниже)
-        const URL = "https://script.google.com/macros/s/AKfycbxNxfmmXOzhv1sa7pNsMk8XtlvP-eh9DehYmLU7c-yf5C_0XfHRlXQ7_gBIsZ0l4nzJ/exec";
-
-        fetch(URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            name: playerName,
-            grade: playerGrade,
-            total: total,
-            correct: correct
-          })
-        }).catch(err => console.error(err));
+        alert(
+          "🎉 Готово! Покажите или отправьте это сообщение учителю:\n\n" +
+          "Имя: " + playerName + "\n" +
+          "Класс: " + playerGrade + "\n" +
+          "Слов пройдено: " + total + "\n" +
+          "Правильно: " + correct
+        );
       }
+
     </script>
   </body>
 </html>
