@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8">
@@ -6,13 +6,15 @@
     <title>Family Trainer — тренажёр по Spotlight 6</title>
     <style>
       body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f0f8ff; }
-      .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 20px auto; max-width: 350px; }
+      .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 20px auto; max-width: 380px; }
       h1 { color: #333; font-size: 22px; }
+      h2 { color: #2c3e50; font-size: 18px; }
       p { font-size: 26px; font-weight: bold; color: #2c3e50; }
       input { padding: 12px; font-size: 16px; width: 200px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
-      button { padding: 14px 24px; font-size: 17px; margin: 8px; border: none; border-radius: 8px; cursor: pointer; }
+      button { padding: 12px 20px; font-size: 16px; margin: 6px; border: none; border-radius: 8px; cursor: pointer; }
       .btn-listen { background-color: #3498db; color: white; }
       .btn-say { background-color: #e74c3c; color: white; }
+      .btn-module { background-color: #9b59b6; color: white; display: block; width: 90%; margin: 8px auto; }
       .score { font-size: 20px; color: #2ecc71; font-weight: bold; margin-top: 15px; }
     </style>
   </head>
@@ -29,9 +31,16 @@
       <button class="btn-listen" onclick="startGame()">Начать игру</button>
     </div>
 
-    <!-- Игровая часть (скрыта, пока не войдёшь) -->
+    <!-- Экран выбора модуля -->
+    <div id="modules" class="card" style="display: none;">
+      <h1>Выбери модуль</h1>
+      <p id="greeting" style="font-size: 16px;"></p>
+      <div id="moduleButtons"></div>
+    </div>
+
+    <!-- Игровая часть -->
     <div id="game" class="card" style="display: none;">
-      <h1>Модуль 1: Семья</h1>
+      <h2 id="moduleTitle"></h2>
       <p id="ruWord"></p>
       <p id="enWord"></p>
 
@@ -43,20 +52,81 @@
     </div>
 
     <script>
-      // Слова из модуля 1 Spotlight 6 (семья)
-      const words = [
-        {ru: "мама", en: "mom"},
-        {ru: "папа", en: "dad"},
-        {ru: "мать", en: "mother"},
-        {ru: "отец", en: "father"},
-        {ru: "сестра", en: "sister"},
-        {ru: "брат", en: "brother"},
-        {ru: "бабушка", en: "grandmother"},
-        {ru: "дедушка", en: "grandfather"},
-        {ru: "дядя", en: "uncle"},
-        {ru: "близнецы", en: "twins"}
+      // Все модули Spotlight 6. Слова можно менять и дополнять!
+      const modules = [
+        { title: "Модуль 1: Семья (Who's who?)", words: [
+          {ru: "мама", en: "mom"}, {ru: "папа", en: "dad"},
+          {ru: "мать", en: "mother"}, {ru: "отец", en: "father"},
+          {ru: "сестра", en: "sister"}, {ru: "брат", en: "brother"},
+          {ru: "бабушка", en: "grandmother"}, {ru: "дедушка", en: "grandfather"},
+          {ru: "дядя", en: "uncle"}, {ru: "тётя", en: "aunt"}
+        ]},
+        { title: "Модуль 2: Здесь и сейчас (Here we are!)", words: [
+          {ru: "день рождения", en: "birthday"}, {ru: "вечеринка", en: "party"},
+          {ru: "спальня", en: "bedroom"}, {ru: "кухня", en: "kitchen"},
+          {ru: "ванная", en: "bathroom"}, {ru: "гостиная", en: "living room"},
+          {ru: "сад", en: "garden"}, {ru: "супермаркет", en: "supermarket"},
+          {ru: "библиотека", en: "library"}, {ru: "кино", en: "cinema"}
+        ]},
+        { title: "Модуль 3: В движении (Getting around)", words: [
+          {ru: "автобус", en: "bus"}, {ru: "поезд", en: "train"},
+          {ru: "самолёт", en: "plane"}, {ru: "машина", en: "car"},
+          {ru: "велосипед", en: "bike"}, {ru: "метро", en: "underground"},
+          {ru: "паром", en: "ferry"}, {ru: "аэропорт", en: "airport"},
+          {ru: "станция", en: "station"}, {ru: "билет", en: "ticket"}
+        ]},
+        { title: "Модуль 4: Распорядок дня (Day after day)", words: [
+          {ru: "завтрак", en: "breakfast"}, {ru: "обед", en: "lunch"},
+          {ru: "ужин", en: "dinner"}, {ru: "домашняя работа", en: "homework"},
+          {ru: "душ", en: "shower"}, {ru: "школа", en: "school"},
+          {ru: "прогулка", en: "walk"}, {ru: "сон", en: "sleep"},
+          {ru: "будильник", en: "alarm clock"}, {ru: "выходные", en: "weekend"}
+        ]},
+        { title: "Модуль 5: Праздники (Feasts)", words: [
+          {ru: "день рождения", en: "birthday"}, {ru: "вечеринка", en: "party"},
+          {ru: "торт", en: "cake"}, {ru: "свечи", en: "candles"},
+          {ru: "шарики", en: "balloons"}, {ru: "подарки", en: "presents"},
+          {ru: "фейерверк", en: "fireworks"}, {ru: "гости", en: "guests"},
+          {ru: "украшения", en: "decorations"}, {ru: "праздновать", en: "celebrate"}
+        ]},
+        { title: "Модуль 6: Досуг (Leisure activities)", words: [
+          {ru: "шахматы", en: "chess"}, {ru: "танцы", en: "dancing"},
+          {ru: "плавание", en: "swimming"}, {ru: "езда на велосипеде", en: "cycling"},
+          {ru: "скейтборд", en: "skateboarding"}, {ru: "чтение", en: "reading"},
+          {ru: "футбол", en: "football"}, {ru: "баскетбол", en: "basketball"},
+          {ru: "теннис", en: "tennis"}, {ru: "хобби", en: "hobby"}
+        ]},
+        { title: "Модуль 7: Тогда и сейчас (Now and then)", words: [
+          {ru: "вчера", en: "yesterday"}, {ru: "замок", en: "castle"},
+          {ru: "рыцарь", en: "knight"}, {ru: "король", en: "king"},
+          {ru: "королева", en: "queen"}, {ru: "свеча", en: "candle"},
+          {ru: "лошадь", en: "horse"}, {ru: "деревня", en: "village"},
+          {ru: "город", en: "town"}, {ru: "река", en: "river"}
+        ]},
+        { title: "Модуль 8: Правила (Rules and regulations)", words: [
+          {ru: "тихо", en: "quiet"}, {ru: "мусор", en: "litter"},
+          {ru: "правила", en: "rules"}, {ru: "опасность", en: "danger"},
+          {ru: "разрешено", en: "allowed"}, {ru: "вежливый", en: "polite"},
+          {ru: "осторожный", en: "careful"}, {ru: "порядок", en: "order"},
+          {ru: "запрещено", en: "forbidden"}, {ru: "свободно", en: "free"}
+        ]},
+        { title: "Модуль 9: Еда и напитки (Food and refreshments)", words: [
+          {ru: "хлеб", en: "bread"}, {ru: "сыр", en: "cheese"},
+          {ru: "масло", en: "butter"}, {ru: "яйца", en: "eggs"},
+          {ru: "молоко", en: "milk"}, {ru: "сахар", en: "sugar"},
+          {ru: "рис", en: "rice"}, {ru: "курица", en: "chicken"},
+          {ru: "яблоко", en: "apple"}, {ru: "апельсин", en: "orange"}
+        ]},
+        { title: "Модуль 10: Каникулы (Holiday time)", words: [
+          {ru: "каникулы", en: "holiday"}, {ru: "пляж", en: "beach"},
+          {ru: "море", en: "sea"}, {ru: "песок", en: "sand"},
+          {ru: "отель", en: "hotel"}, {ru: "плавание", en: "swimming"},
+          {ru: "солнце", en: "sun"}, {ru: "путешествие", en: "travel"},
+          {ru: "кемпинг", en: "camping"}, {ru: "палатка", en: "tent"}
+        ]}
       ];
 
+      let currentModule = null;
       let currentIndex = 0;
       let score = 0;
       let playerName = "";
@@ -66,8 +136,48 @@
       const enWordEl = document.getElementById('enWord');
       const scoreEl = document.getElementById('score');
 
+      // Экран входа
+      function startGame() {
+        const name = document.getElementById('inpName').value.trim();
+        const grade = document.getElementById('inpGrade').value.trim();
+        if (name === "") {
+          alert("Введи имя, пожалуйста!");
+          return;
+        }
+        playerName = name;
+        playerGrade = grade;
+        document.getElementById('login').style.display = "none";
+        document.getElementById('greeting').innerText = "Привет, " + playerName + "! Выбирай модуль:";
+        buildModuleButtons();
+        document.getElementById('modules').style.display = "block";
+      }
+
+      // Кнопки модулей
+      function buildModuleButtons() {
+        const box = document.getElementById('moduleButtons');
+        box.innerHTML = "";
+        modules.forEach((m, i) => {
+          const btn = document.createElement('button');
+          btn.className = "btn-module";
+          btn.innerText = m.title;
+          btn.onclick = () => startModule(i);
+          box.appendChild(btn);
+        });
+      }
+
+      function startModule(i) {
+        currentModule = modules[i];
+        currentIndex = 0;
+        score = 0;
+        document.getElementById('moduleTitle').innerText = currentModule.title;
+        document.getElementById('modules').style.display = "none";
+        document.getElementById('game').style.display = "block";
+        scoreEl.innerText = score;
+        updateWord();
+      }
+
       function updateWord() {
-        const w = words[currentIndex];
+        const w = currentModule.words[currentIndex];
         ruWordEl.innerText = w.ru;
         enWordEl.innerText = w.en;
       }
@@ -77,6 +187,19 @@
         const msg = new SpeechSynthesisUtterance(enWordEl.innerText);
         msg.lang = 'en-US';
         window.speechSynthesis.speak(msg);
+      }
+
+      // Мягкое сравнение: прощает разницу в одну букву (mom/mum и т.п.)
+      function similar(a, b) {
+        a = (a || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
+        b = (b || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
+        if (a === b) return true;
+        if (Math.abs(a.length - b.length) > 1) return false;
+        let diff = 0;
+        for (let i = 0; i < Math.max(a.length, b.length); i++) {
+          if (a[i] !== b[i]) diff++;
+        }
+        return diff <= 1;
       }
 
       // Распознавание речи
@@ -94,16 +217,17 @@
           const spokenText = event.results[0][0].transcript.toLowerCase().trim();
           const correctText = enWordEl.innerText.toLowerCase();
 
-          if (spokenText.includes(correctText)) {
+          if (spokenText.includes(correctText) || similar(spokenText, correctText)) {
             score++;
             scoreEl.innerText = score;
             alert('Молодец! Ты сказала: ' + spokenText);
 
             currentIndex++;
-            if (currentIndex >= words.length) {
-              alert('Ты прошла все слова! Всего очков: ' + score);
-              sendResults(words.length, score); // отправляем результаты
-            
+            if (currentIndex >= currentModule.words.length) {
+              sendResults(currentModule.title, currentModule.words.length, score);
+              // после ОК возвращаемся к выбору модуля
+              document.getElementById('game').style.display = "none";
+              document.getElementById('modules').style.display = "block";
             } else {
               updateWord();
             }
@@ -118,32 +242,17 @@
         recognition.start();
       }
 
-      // Экран входа
-      function startGame() {
-        const name = document.getElementById('inpName').value.trim();
-        const grade = document.getElementById('inpGrade').value.trim();
-        if (name === "") {
-          alert("Введи имя, пожалуйста!");
-          return;
-        }
-        playerName = name;
-        playerGrade = grade;
-        document.getElementById('login').style.display = "none";
-        document.getElementById('game').style.display = "block";
-        updateWord(); // показываем первое слово
-      }
-
-          // Временная отправка: показываем результат для учителя
-      function sendResults(total, correct) {
+      // Результат для учителя (с указанием модуля)
+      function sendResults(moduleTitle, total, correct) {
         alert(
           "🎉 Готово! Покажите или отправьте это сообщение учителю:\n\n" +
           "Имя: " + playerName + "\n" +
           "Класс: " + playerGrade + "\n" +
+          "Модуль: " + moduleTitle + "\n" +
           "Слов пройдено: " + total + "\n" +
           "Правильно: " + correct
         );
       }
-
     </script>
   </body>
 </html>
