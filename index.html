@@ -1,3 +1,18 @@
+Отлично! Режим «словарь ошибок» — это как раз та самая фишка, которая сделает проект не просто «ещё одним тренажёром», а настоящей методической разработкой с обратной связью. И самое приятное: для этого не нужно переделывать всю игру — добавим буквально 15–20 строк кода.
+
+## Что будет делать режим ошибок
+
+1. Если ученик ошибся в слове — игра запоминает его (и русский, и английский вариант).
+2. В конце, после окна с результатом, появляется ещё одно окно: **«Вот слова, в которых ты ошибся. Попробуй повторить их сейчас»**.
+3. Там будет список этих слов. Ученик может нажать «Повторить» — и игра запустит только эти слова в режиме «слушай и повторяй» (без счёта, без стресса).
+
+---
+
+## Новый код для `index.html` (с режимом ошибок)
+
+Полностью замените содержимое вашего файла на этот код (он включает всё: вход, выбор модулей, прощение опечаток и теперь — режим ошибок):
+
+```html
 <!DOCTYPE html>
 <html>
   <head>
@@ -16,6 +31,8 @@
       .btn-say { background-color: #e74c3c; color: white; }
       .btn-module { background-color: #9b59b6; color: white; display: block; width: 90%; margin: 8px auto; }
       .score { font-size: 20px; color: #2ecc71; font-weight: bold; margin-top: 15px; }
+      #errorList { margin-top: 20px; text-align: left; }
+      .error-item { background: #ffebee; padding: 8px; margin: 5px 0; border-left: 5px solid #f44336; }
     </style>
   </head>
   <body>
@@ -52,7 +69,7 @@
     </div>
 
     <script>
-      // Все модули Spotlight 6. Слова можно менять и дополнять!
+      // Все модули Spotlight 6
       const modules = [
         { title: "Модуль 1: Семья (Who's who?)", words: [
           {ru: "мама", en: "mom"}, {ru: "папа", en: "dad"},
@@ -131,6 +148,7 @@
       let score = 0;
       let playerName = "";
       let playerGrade = "";
+      let errors = []; // Сюда будем складывать слова, в которых ошиблись
 
       const ruWordEl = document.getElementById('ruWord');
       const enWordEl = document.getElementById('enWord');
@@ -169,6 +187,7 @@
         currentModule = modules[i];
         currentIndex = 0;
         score = 0;
+        errors = []; // Очищаем список ошибок при старте нового модуля
         document.getElementById('moduleTitle').innerText = currentModule.title;
         document.getElementById('modules').style.display = "none";
         document.getElementById('game').style.display = "block";
@@ -232,6 +251,9 @@
               updateWord();
             }
           } else {
+            // ЗАПОМИНАЕМ ОШИБКУ
+            const currentWord = currentModule.words[currentIndex];
+            errors.push(currentWord);
             alert('Не совсем. Я услышала: "' + spokenText + '". Попробуй сказать: ' + correctText);
           }
         };
@@ -242,8 +264,9 @@
         recognition.start();
       }
 
-      // Результат для учителя (с указанием модуля)
+      // Результат для учителя + словарь ошибок
       function sendResults(moduleTitle, total, correct) {
+        // Сначала показываем обычный результат
         alert(
           "🎉 Готово! Покажите или отправьте это сообщение учителю:\n\n" +
           "Имя: " + playerName + "\n" +
@@ -252,7 +275,11 @@
           "Слов пройдено: " + total + "\n" +
           "Правильно: " + correct
         );
-      }
-    </script>
-  </body>
-</html>
+
+        // Если были ошибки — показываем словарь ошибок
+        if (errors.length > 0) {
+          let errorText = "⚠️ Ты ошибся в этих словах. Попробуй повторить:\n\n";
+          errors.forEach(w => {
+            errorText += "- " + w.ru + " — " + w.en + "\n";
+          });
+          errorText += "\nНажми ОК — и я предложу тебе их повторить.";
