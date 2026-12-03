@@ -1,328 +1,422 @@
+
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Family Trainer — тренажёр по Spotlight 6</title>
-    <style>
-      body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f0f8ff; }
-      .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 20px auto; max-width: 380px; }
-      h1 { color: #333; font-size: 22px; }
-      h2 { color: #2c3e50; font-size: 18px; }
-      p { font-size: 26px; font-weight: bold; color: #2c3e50; }
-      input { padding: 12px; font-size: 16px; width: 200px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
-      button { padding: 12px 20px; font-size: 16px; margin: 6px; border: none; border-radius: 8px; cursor: pointer; }
-      .btn-listen { background-color: #3498db; color: white; }
-      .btn-say { background-color: #e74c3c; color: white; }
-      .btn-module { background-color: #9b59b6; color: white; display: block; width: 90%; margin: 8px auto; }
-      .score { font-size: 20px; color: #2ecc71; font-weight: bold; margin-top: 15px; }
-      #status { font-size: 15px; font-weight: bold; min-height: 20px; margin-top: 10px; }
-      .ok { color: #27ae60; }
-      .fail { color: #e74c3c; }
-      .progress { font-size: 14px; color: #7f8c8d; margin-bottom: 5px; }
-    </style>
-  </head>
-  <body>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Say It Right! — тренажёр произношения Spotlight 6</title>
+<style>
+:root{--ink:#17243b;--muted:#66748a;--blue:#2864dc;--blue2:#eaf1ff;--green:#16845b;--red:#c34242;--gold:#a56a00;--paper:#f4f7fc;--line:#e1e8f2}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#edf4ff,#f8faff 55%,#f2f7f4);font-family:Arial,Helvetica,sans-serif;color:var(--ink);padding:22px}
+.app{max-width:980px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-size:14px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.brand strong{display:block;color:var(--ink);font-size:27px;letter-spacing:0;text-transform:none;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #243b6410;margin:16px 0}
+h1,h2,h3{margin:0 0 12px}
+h1{font-size:25px}h2{font-size:20px}
+p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:13px}.hidden{display:none!important}
+input{width:100%;max-width:340px;padding:12px 14px;border:1px solid #cbd6e5;border-radius:10px;font-size:16px;margin:6px 0 12px}
+button{border:0;border-radius:11px;padding:12px 17px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{background:var(--blue);color:#fff}
+.listen{background:#e8f1ff;color:#2056b8}
+.speak{background:#fff0ee;color:#b33d36}
+.secondary{background:#edf1f7;color:#33435b}
+.success{background:#e8f7f0;color:#13734d}
+.warning{background:#fff4dc;color:#875900}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
+.module-btn{text-align:left;background:#f5f8fe;border:1px solid var(--line);color:var(--ink);padding:15px}
+.module-btn span{display:block;color:var(--muted);font-size:12px;margin-top:5px;font-weight:400}
+.wordbox{text-align:center;padding:22px 10px}
+.ru{font-size:22px;color:var(--muted);margin:0 0 8px}
+.en{font-size:clamp(34px,7vw,48px);font-weight:800;margin:0 0 10px;letter-spacing:.01em}
+.progress-track{height:9px;background:#edf1f7;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;background:var(--blue);width:0;transition:width .25s}
+.status{min-height:44px;padding:12px;border-radius:10px;background:#f6f8fb;color:var(--muted);margin:14px 0}
+.status.ok{background:#eaf8f1;color:var(--green)}
+.status.bad{background:#fff0ef;color:var(--red)}
+.status.info{background:#fff7e6;color:var(--gold)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#f5f8fd;border-radius:12px;padding:13px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--muted)}
+.word-list{padding-left:20px}
+.word-list li{padding:5px 0}
+.tag{display:inline-block;padding:5px 9px;border-radius:99px;background:#edf2fa;color:#43536b;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:600px){
+body{padding:12px}.panel{padding:18px}
+.top{align-items:flex-start}
+.stat-grid{grid-template-columns:repeat(3,1fr)}
+button{padding:11px 13px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="brand">English pronunciation practice<strong>Say It Right!</strong></div>
+<span class="tag">Spotlight 6 · 10 модулей</span>
+</header>
 
-    <!-- Экран входа -->
-    <div id="login" class="card">
-      <h1>🗣️ Тренажёр по английскому</h1>
-      <p style="font-size: 16px;">Введи имя и класс, чтобы начать</p>
-      <input id="inpName" type="text" placeholder="Имя (например, Аня)">
-      <br>
-      <input id="inpGrade" type="text" placeholder="Класс (например, 6а)">
-      <br><br>
-      <button class="btn-listen" onclick="startGame()">Начать игру</button>
-    </div>
+<section id="login" class="panel">
+<h1>Тренируй английское произношение!</h1>
+<p class="muted">Слушай слово, произноси его вслух и смотри, как меняется твой результат.</p>
+<label for="studentName"><b>Имя</b></label><br>
+<input id="studentName" placeholder="Например, Анна" autocomplete="given-name">
+<br>
+<label for="studentClass"><b>Класс</b> <span class="muted small">(необязательно)</span></label><br>
+<input id="studentClass" placeholder="Например, 6А">
+<br>
+<button class="primary" id="startBtn">Начать тренировку</button>
+<p class="small muted">Для распознавания речи разреши доступ к микрофону. Обычно функция работает в поддерживаемых браузерах, например Chrome, при подключении по HTTPS или на localhost.</p>
+</section>
 
-    <!-- Экран выбора модуля -->
-    <div id="modules" class="card" style="display: none;">
-      <h1>Выбери модуль</h1>
-      <p id="greeting" style="font-size: 16px;"></p>
-      <div id="moduleButtons"></div>
-    </div>
+<section id="home" class="panel hidden">
+<div class="row between">
+<div><h1 id="welcome">Привет!</h1><p class="muted">Выбери модуль или вернись к словам, которые вызвали трудности.</p></div>
+<button class="secondary" id="historyBtn">Мои результаты</button>
+</div>
+<div class="stat-grid">
+<div class="stat"><b id="totalSessions">0</b><span>завершённых модулей</span></div>
+<div class="stat"><b id="totalPoints">0</b><span>набранных баллов</span></div>
+<div class="stat"><b id="savedErrors">0</b><span>слов для повторения</span></div>
+</div>
+<h2>Учебные модули</h2>
+<div id="moduleGrid" class="module-grid"></div>
+<div class="row" style="margin-top:16px">
+<button class="warning" id="mistakesBtn">Повторить сложные слова</button>
+<button class="secondary" id="clearHistoryBtn">Очистить историю на этом устройстве</button>
+</div>
+</section>
 
-    <!-- Игровая часть -->
-    <div id="game" class="card" style="display: none;">
-      <h2 id="moduleTitle"></h2>
-      <p class="progress" id="progress"></p>
-      <p id="ruWord"></p>
-      <p id="enWord"></p>
+<section id="practice" class="panel hidden">
+<div class="row between">
+<div><span class="tag" id="moduleTag"></span><h2 id="practiceTitle" style="margin-top:9px">Тренировка</h2></div>
+<button class="secondary" id="exitBtn">К модулям</button>
+</div>
+<div class="row between small muted">
+<span id="counter">Слово 1 из 10</span>
+<span id="pointsLabel">Баллы: 0</span>
+</div>
+<div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+<div class="wordbox">
+<p class="ru" id="ruWord"></p>
+<p class="en" id="enWord"></p>
+<span class="tag">Послушай и произнеси слово</span>
+</div>
+<div class="row" style="justify-content:center">
+<button class="listen" id="listenBtn">🔊 Послушать слово</button>
+<button class="speak" id="speakBtn">🎤 Сказать слово</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite">Нажми «Послушать слово», а затем попробуй произнести его.</div>
+<div class="row between">
+<span class="small muted" id="attemptLabel">Попыток для этого слова: 0</span>
+<button class="secondary" id="nextBtn" disabled>Следующее слово →</button>
+</div>
+<p class="small muted">Автоматическая проверка сравнивает распознанный текст с целевым словом. Она не измеряет отдельно звуки, ударение или интонацию.</p>
+</section>
 
-      <div id="status"></div>
+<section id="result" class="panel hidden">
+<h1 id="resultTitle">Тренировка завершена!</h1>
+<p class="muted" id="resultSubtitle"></p>
+<div class="stat-grid">
+<div class="stat"><b id="resultPoints">0/20</b><span>баллы</span></div>
+<div class="stat"><b id="resultCorrect">0/10</b><span>распознано с первой попытки</span></div>
+<div class="stat"><b id="resultAccuracy">0%</b><span>результат по баллам</span></div>
+</div>
+<h2>Слова для дополнительной тренировки</h2>
+<ul id="resultErrors" class="word-list"></ul>
+<div class="row">
+<button class="primary" id="repeatErrorsBtn">Повторить эти слова</button>
+<button class="secondary" id="resultHomeBtn">Вернуться к модулям</button>
+</div>
+<p class="small muted">Баллы показывают совпадение распознанного текста с образцом, а не являются экспертной оценкой фонетики.</p>
+</section>
 
-      <button class="btn-listen" onclick="speak()">🔊 Послушать слово</button>
-      <br>
-      <button class="btn-say" onclick="startRecognition()">🎤 Сказать слово</button>
+<section id="history" class="panel hidden">
+<div class="row between">
+<h1>Мои результаты</h1>
+<button class="secondary" id="historyHomeBtn">Назад</button>
+</div>
+<div id="historyContent"></div>
+</section>
 
-      <p class="score">Счёт: <span id="score">0</span></p>
-    </div>
+<footer>Say It Right! · Учебный проект по английскому языку · Данные занятий хранятся в браузере на этом устройстве.</footer>
+</div>
 
-    <script>
-      // Все модули Spotlight 6
-      const modules = [
-        { title: "Модуль 1: Семья (Who's who?)", words: [
-          {ru: "мама", en: "mom"}, {ru: "папа", en: "dad"},
-          {ru: "мать", en: "mother"}, {ru: "отец", en: "father"},
-          {ru: "сестра", en: "sister"}, {ru: "брат", en: "brother"},
-          {ru: "бабушка", en: "grandmother"}, {ru: "дедушка", en: "grandfather"},
-          {ru: "дядя", en: "uncle"}, {ru: "тётя", en: "aunt"}
-        ]},
-        { title: "Модуль 2: Здесь и сейчас (Here we are!)", words: [
-          {ru: "день рождения", en: "birthday"}, {ru: "вечеринка", en: "party"},
-          {ru: "спальня", en: "bedroom"}, {ru: "кухня", en: "kitchen"},
-          {ru: "ванная", en: "bathroom"}, {ru: "гостиная", en: "living room"},
-          {ru: "сад", en: "garden"}, {ru: "супермаркет", en: "supermarket"},
-          {ru: "библиотека", en: "library"}, {ru: "кино", en: "cinema"}
-        ]},
-        { title: "Модуль 3: В движении (Getting around)", words: [
-          {ru: "автобус", en: "bus"}, {ru: "поезд", en: "train"},
-          {ru: "самолёт", en: "plane"}, {ru: "машина", en: "car"},
-          {ru: "велосипед", en: "bike"}, {ru: "метро", en: "underground"},
-          {ru: "паром", en: "ferry"}, {ru: "аэропорт", en: "airport"},
-          {ru: "станция", en: "station"}, {ru: "билет", en: "ticket"}
-        ]},
-        { title: "Модуль 4: Распорядок дня (Day after day)", words: [
-          {ru: "завтрак", en: "breakfast"}, {ru: "обед", en: "lunch"},
-          {ru: "ужин", en: "dinner"}, {ru: "домашняя работа", en: "homework"},
-          {ru: "душ", en: "shower"}, {ru: "школа", en: "school"},
-          {ru: "прогулка", en: "walk"}, {ru: "сон", en: "sleep"},
-          {ru: "будильник", en: "alarm clock"}, {ru: "выходные", en: "weekend"}
-        ]},
-        { title: "Модуль 5: Праздники (Feasts)", words: [
-          {ru: "день рождения", en: "birthday"}, {ru: "вечеринка", en: "party"},
-          {ru: "торт", en: "cake"}, {ru: "свечи", en: "candles"},
-          {ru: "шарики", en: "balloons"}, {ru: "подарки", en: "presents"},
-          {ru: "фейерверк", en: "fireworks"}, {ru: "гости", en: "guests"},
-          {ru: "украшения", en: "decorations"}, {ru: "праздновать", en: "celebrate"}
-        ]},
-        { title: "Модуль 6: Досуг (Leisure activities)", words: [
-          {ru: "шахматы", en: "chess"}, {ru: "танцы", en: "dancing"},
-          {ru: "плавание", en: "swimming"}, {ru: "езда на велосипеде", en: "cycling"},
-          {ru: "скейтборд", en: "skateboarding"}, {ru: "чтение", en: "reading"},
-          {ru: "футбол", en: "football"}, {ru: "баскетбол", en: "basketball"},
-          {ru: "теннис", en: "tennis"}, {ru: "хобби", en: "hobby"}
-        ]},
-        { title: "Модуль 7: Тогда и сейчас (Now and then)", words: [
-          {ru: "вчера", en: "yesterday"}, {ru: "замок", en: "castle"},
-          {ru: "рыцарь", en: "knight"}, {ru: "король", en: "king"},
-          {ru: "королева", en: "queen"}, {ru: "свеча", en: "candle"},
-          {ru: "лошадь", en: "horse"}, {ru: "деревня", en: "village"},
-          {ru: "город", en: "town"}, {ru: "река", en: "river"}
-        ]},
-        { title: "Модуль 8: Правила (Rules and regulations)", words: [
-          {ru: "тихо", en: "quiet"}, {ru: "мусор", en: "litter"},
-          {ru: "правила", en: "rules"}, {ru: "опасность", en: "danger"},
-          {ru: "разрешено", en: "allowed"}, {ru: "вежливый", en: "polite"},
-          {ru: "осторожный", en: "careful"}, {ru: "порядок", en: "order"},
-          {ru: "запрещено", en: "forbidden"}, {ru: "свободно", en: "free"}
-        ]},
-        { title: "Модуль 9: Еда и напитки (Food and refreshments)", words: [
-          {ru: "хлеб", en: "bread"}, {ru: "сыр", en: "cheese"},
-          {ru: "масло", en: "butter"}, {ru: "яйца", en: "eggs"},
-          {ru: "молоко", en: "milk"}, {ru: "сахар", en: "sugar"},
-          {ru: "рис", en: "rice"}, {ru: "курица", en: "chicken"},
-          {ru: "яблоко", en: "apple"}, {ru: "апельсин", en: "orange"}
-        ]},
-        { title: "Модуль 10: Каникулы (Holiday time)", words: [
-          {ru: "каникулы", en: "holiday"}, {ru: "пляж", en: "beach"},
-          {ru: "море", en: "sea"}, {ru: "песок", en: "sand"},
-          {ru: "отель", en: "hotel"}, {ru: "плавание", en: "swimming"},
-          {ru: "солнце", en: "sun"}, {ru: "путешествие", en: "travel"},
-          {ru: "кемпинг", en: "camping"}, {ru: "палатка", en: "tent"}
-        ]}
-      ];
+<script>
+const modules = [
+{title:"Модуль 1: Семья (Who's who?)",words:[["мама","mom"],["папа","dad"],["мать","mother"],["отец","father"],["сестра","sister"],["брат","brother"],["бабушка","grandmother"],["дедушка","grandfather"],["дядя","uncle"],["тётя","aunt"]]},
+{title:"Модуль 2: Здесь и сейчас (Here we are!)",words:[["день рождения","birthday"],["вечеринка","party"],["спальня","bedroom"],["кухня","kitchen"],["ванная","bathroom"],["гостиная","living room"],["сад","garden"],["супермаркет","supermarket"],["библиотека","library"],["кино","cinema"]]},
+{title:"Модуль 3: В движении (Getting around)",words:[["автобус","bus"],["поезд","train"],["самолёт","plane"],["машина","car"],["велосипед","bike"],["метро","underground"],["паром","ferry"],["аэропорт","airport"],["станция","station"],["билет","ticket"]]},
+{title:"Модуль 4: Распорядок дня (Day after day)",words:[["завтрак","breakfast"],["обед","lunch"],["ужин","dinner"],["домашняя работа","homework"],["душ","shower"],["школа","school"],["прогулка","walk"],["сон","sleep"],["будильник","alarm clock"],["выходные","weekend"]]},
+{title:"Модуль 5: Праздники (Feasts)",words:[["день рождения","birthday"],["вечеринка","party"],["торт","cake"],["свечи","candles"],["шарики","balloons"],["подарки","presents"],["фейерверк","fireworks"],["гости","guests"],["украшения","decorations"],["праздновать","celebrate"]]},
+{title:"Модуль 6: Досуг (Leisure activities)",words:[["шахматы","chess"],["танцы","dancing"],["плавание","swimming"],["езда на велосипеде","cycling"],["скейтборд","skateboarding"],["чтение","reading"],["футбол","football"],["баскетбол","basketball"],["теннис","tennis"],["хобби","hobby"]]},
+{title:"Модуль 7: Тогда и сейчас (Now and then)",words:[["вчера","yesterday"],["замок","castle"],["рыцарь","knight"],["король","king"],["королева","queen"],["свеча","candle"],["лошадь","horse"],["деревня","village"],["город","town"],["река","river"]]},
+{title:"Модуль 8: Правила (Rules and regulations)",words:[["тихо","quiet"],["мусор","litter"],["правила","rules"],["опасность","danger"],["разрешено","allowed"],["вежливый","polite"],["осторожный","careful"],["порядок","order"],["запрещено","forbidden"],["свободно","free"]]},
+{title:"Модуль 9: Еда и напитки (Food and refreshments)",words:[["хлеб","bread"],["сыр","cheese"],["масло","butter"],["яйца","eggs"],["молоко","milk"],["сахар","sugar"],["рис","rice"],["курица","chicken"],["яблоко","apple"],["апельсин","orange"]]},
+{title:"Модуль 10: Каникулы (Holiday time)",words:[["каникулы","holiday"],["пляж","beach"],["море","sea"],["песок","sand"],["отель","hotel"],["плавание","swimming"],["солнце","sun"],["путешествие","travel"],["кемпинг","camping"],["палатка","tent"]]}
+];
 
-      let currentModule = null;
-      let currentWords = [];   // слова текущего прохода (обычный или повтор ошибок)
-      let currentIndex = 0;
-      let score = 0;
-      let playerName = "";
-      let playerGrade = "";
-      let errors = [];         // словарь ошибок
-      let isReplay = false;    // идёт ли сейчас повтор ошибок
-      let totalTried = 0;      // сколько всего попыток
+const $ = id => document.getElementById(id);
+let student={name:"",grade:""}, currentModule=0, queue=[], index=0, score=0, firstTryCorrect=0;
+let attempts=0, answered=false, errors=[], sessionMode="module", recognition=null;
+let historyData=JSON.parse(localStorage.getItem("sayItRightHistory")||"[]");
+let savedMistakes=JSON.parse(localStorage.getItem("sayItRightMistakes")||"[]");
 
-      const ruWordEl = document.getElementById('ruWord');
-      const enWordEl = document.getElementById('enWord');
-      const scoreEl = document.getElementById('score');
-      const statusEl = document.getElementById('status');
-      const progressEl = document.getElementById('progress');
+const show = id => {
+["login","home","practice","result","history"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+};
 
-      // Экран входа
-      function startGame() {
-        const name = document.getElementById('inpName').value.trim();
-        const grade = document.getElementById('inpGrade').value.trim();
-        if (name === "") {
-          alert("Введи имя, пожалуйста!");
-          return;
-        }
-        playerName = name;
-        playerGrade = grade;
-        document.getElementById('login').style.display = "none";
-        document.getElementById('greeting').innerText = "Привет, " + playerName + "! Выбирай модуль:";
-        buildModuleButtons();
-        document.getElementById('modules').style.display = "block";
-      }
+const save = ()=>{
+localStorage.setItem("sayItRightHistory",JSON.stringify(historyData));
+localStorage.setItem("sayItRightMistakes",JSON.stringify(savedMistakes));
+};
 
-      function buildModuleButtons() {
-        const box = document.getElementById('moduleButtons');
-        box.innerHTML = "";
-        modules.forEach((m, i) => {
-          const btn = document.createElement('button');
-          btn.className = "btn-module";
-          btn.innerText = m.title;
-          btn.onclick = () => startModule(i);
-          box.appendChild(btn);
-        });
-      }
+const norm = s => (s||"").toLowerCase().replace(/[^a-z\s'-]/g,"").replace(/\s+/g," ").trim();
 
-      function startModule(i) {
-        currentModule = modules[i];
-        currentWords = currentModule.words;
-        currentIndex = 0;
-        score = 0;
-        totalTried = 0;
-        errors = [];
-        isReplay = false;
-        document.getElementById('moduleTitle').innerText = currentModule.title;
-        document.getElementById('modules').style.display = "none";
-        document.getElementById('game').style.display = "block";
-        scoreEl.innerText = score;
-        updateWord();
-      }
+function refreshHome(){
+$("welcome").textContent=`Привет, ${student.name}!`;
+$("totalSessions").textContent=historyData.length;
+$("totalPoints").textContent=historyData.reduce((n,x)=>n+x.score,0);
+$("savedErrors").textContent=savedMistakes.length;
+$("moduleGrid").innerHTML="";
+modules.forEach((m,i)=>{
+const b=document.createElement("button");
+b.className="module-btn";
+b.innerHTML=`${m.title}<span>10 слов · начать тренировку</span>`;
+b.onclick=()=>beginModule(i);
+$("moduleGrid").appendChild(b);
+});
+$("mistakesBtn").disabled=savedMistakes.length===0;
+}
 
-      // Повтор только ошибочных слов
-      function startReplay() {
-        currentWords = errors.slice();
-        currentIndex = 0;
-        score = 0;
-        totalTried = 0;
-        errors = [];
-        isReplay = true;
-        document.getElementById('moduleTitle').innerText = "🔁 Повторяем сложные слова";
-        document.getElementById('game').style.display = "block";
-        scoreEl.innerText = score;
-        updateWord();
-      }
+$("startBtn").onclick=()=>{
+const name=$("studentName").value.trim();
+if(!name){alert("Введи имя, пожалуйста.");return;}
+student={name,grade:$("studentClass").value.trim()};
+refreshHome();
+show("home");
+};
 
-      function updateWord() {
-        const w = currentWords[currentIndex];
-        ruWordEl.innerText = w.ru;
-        enWordEl.innerText = w.en;
-        progressEl.innerText = "Слово " + (currentIndex + 1) + " из " + currentWords.length;
-        statusEl.innerText = "";
-        statusEl.className = "";
-      }
+function beginModule(i){
+currentModule=i;
+queue=modules[i].words.map(w=>({ru:w[0],en:w[1]}));
+sessionMode="module";
+startRound();
+}
 
-      // Озвучка слова
-      function speak() {
-        const msg = new SpeechSynthesisUtterance(enWordEl.innerText);
-        msg.lang = 'en-US';
-        window.speechSynthesis.speak(msg);
-      }
+function beginMistakes(){
+if(!savedMistakes.length)return;
+queue=savedMistakes.map(w=>({...w}));
+sessionMode="mistakes";
+currentModule=-1;
+startRound();
+}
 
-      // Мягкое сравнение: прощает разницу в одну букву (mom/mum и т.п.)
-      function similar(a, b) {
-        a = (a || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
-        b = (b || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
-        if (a === b) return true;
-        if (Math.abs(a.length - b.length) > 1) return false;
-        let diff = 0;
-        for (let i = 0; i < Math.max(a.length, b.length); i++) {
-          if (a[i] !== b[i]) diff++;
-        }
-        return diff <= 1;
-      }
+function startRound(){
+index=0;score=0;firstTryCorrect=0;attempts=0;errors=[];answered=false;
+$("practiceTitle").textContent=sessionMode==="module"?modules[currentModule].title:"Повторение сложных слов";
+$("moduleTag").textContent=sessionMode==="module"?"Тренировка по модулю":"Работа над ошибками";
+show("practice");
+renderWord();
+}
 
-      // Распознавание речи
-      function startRecognition() {
-        if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-          alert('Твой браузер не поддерживает распознавание речи. Попробуй Google Chrome.');
-          return;
-        }
+function renderWord(){
+const w=queue[index];
+$("ruWord").textContent=w.ru;
+$("enWord").textContent=w.en;
+$("counter").textContent=`Слово ${index+1} из ${queue.length}`;
+$("pointsLabel").textContent=`Баллы: ${score}`;
+$("progressFill").style.width=`${index/queue.length*100}%`;
+$("status").className="status";
+$("status").textContent="Сначала послушай образец, затем произнеси слово.";
+$("attemptLabel").textContent=`Попыток для этого слова: ${attempts}`;
+$("nextBtn").disabled=true;
+$("nextBtn").textContent=index===queue.length-1?"Завершить":"Следующее слово →";
+answered=false;
+}
 
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const recognition = new SpeechRecognition();
-        recognition.lang = 'en-US';
+$("listenBtn").onclick=()=>{
+if(!("speechSynthesis" in window)){
+setStatus("Озвучивание не поддерживается этим браузером.","info");
+return;
+}
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(queue[index].en);
+u.lang="en-US";
+u.rate=.88;
+speechSynthesis.speak(u);
+};
 
-        recognition.onresult = (event) => {
-          const spokenText = event.results[0][0].transcript.toLowerCase().trim();
-          const correctText = enWordEl.innerText.toLowerCase();
-          const currentWord = currentWords[currentIndex];
+function setStatus(t,c=""){
+$("status").textContent=t;
+$("status").className="status "+c;
+}
 
-          totalTried++;
+$("speakBtn").onclick=()=>{
+const API=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!API){
+setStatus("Распознавание речи недоступно в этом браузере. Попробуй актуальную версию Chrome.","bad");
+return;
+}
+if(answered){
+setStatus("Нажми «Следующее слово», чтобы продолжить.","info");
+return;
+}
+recognition=new API();
+recognition.lang="en-US";
+recognition.interimResults=false;
+recognition.maxAlternatives=1;
+$("speakBtn").disabled=true;
+setStatus("🎙️ Слушаю… Произнеси слово один раз.","info");
 
-          if (spokenText.includes(correctText) || similar(spokenText, correctText)) {
-            score++;
-            scoreEl.innerText = score;
-            // Статус без окна — игра сразу идёт дальше
-            statusEl.innerText = "✅ Правильно! Ты сказала: " + spokenText;
-            statusEl.className = "ok";
-          } else {
-            // Запоминаем ошибку и всё равно переходим дальше
-            errors.push(currentWord);
-            statusEl.innerText = '❌ Я услышала: "' + spokenText + '". Правильно: ' + correctText;
-            statusEl.className = "fail";
-          }
+recognition.onresult=e=>{
+attempts++;
+const heard=e.results[0][0].transcript;
+const expected=queue[index].en;
+if(norm(heard)===norm(expected)){
+score+=2;
+if(attempts===1)firstTryCorrect++;
+setStatus(`Отлично! Распознано: “${heard}”. +2 балла.`, "ok");
+answered=true;
+$("nextBtn").disabled=false;
+}else{
+setStatus(`Распознано: “${heard}”. Ожидалось: “${expected}”. Попробуй ещё раз или попроси учителя оценить произношение.`, "bad");
+if(!errors.some(x=>x.en===expected))errors.push(queue[index]);
+}
+$("pointsLabel").textContent=`Баллы: ${score}`;
+$("attemptLabel").textContent=`Попыток для этого слова: ${attempts}`;
+};
 
-          // Переходим к следующему слову в любом случае
-          currentIndex++;
-          if (currentIndex >= currentWords.length) {
-            finishRound();
-          } else {
-            updateWord();
-          }
-        };
-        recognition.onerror = (e) => {
-          statusEl.innerText = 'Ошибка распознавания: ' + e.error;
-          statusEl.className = "fail";
-        };
+recognition.onerror=e=>{
+setStatus(`Не удалось распознать речь (${e.error}). Проверь микрофон и попробуй ещё раз.`,"bad");
+};
 
-        recognition.start();
-      }
+recognition.onend=()=>{
+$("speakBtn").disabled=false;
+};
 
-      // Конец прохода: результат, ошибки и повтор
-      function finishRound() {
-        const total = currentWords.length;
+try{
+recognition.start();
+}catch(e){
+$("speakBtn").disabled=false;
+setStatus("Не удалось начать запись. Попробуй ещё раз.","bad");
+}
+};
 
-        if (isReplay) {
-          // Повтор завершён — возвращаемся к модулям
-          alert(
-            "🔁 Повтор завершён!\n\n" +
-            "Имя: " + playerName + "\n" +
-            "Правильно с 1-й попытки: " + score + " из " + total
-          );
-          isReplay = false;
-          backToModules();
-          return;
-        }
+$("nextBtn").onclick=()=>{
+if(!answered)return;
+index++;
+attempts=0;
+if(index>=queue.length)finishRound();
+else renderWord();
+};
 
-        alert(
-          "🎉 Готово! Покажите или отправьте это сообщение учителю:\n\n" +
-          "Имя: " + playerName + "\n" +
-          "Класс: " + playerGrade + "\n" +
-          "Модуль: " + currentModule.title + "\n" +
-          "Правильно: " + score + " из " + total
-        );
+function finishRound(){
+$("progressFill").style.width="100%";
+const total=queue.length,max=total*2,percent=Math.round(score/max*100);
+$("resultTitle").textContent=sessionMode==="mistakes"?"Повторение завершено!":"Тренировка завершена!";
+$("resultSubtitle").textContent=`${student.name}${student.grade?" · "+student.grade:""} · ${sessionMode==="module"?modules[currentModule].title:"Повторение сложных слов"}`;
+$("resultPoints").textContent=`${score}/${max}`;
+$("resultCorrect").textContent=`${firstTryCorrect}/${total}`;
+$("resultAccuracy").textContent=`${percent}%`;
+$("resultErrors").innerHTML="";
+const finalErrors=queue.filter(w=>errors.some(e=>e.en===w.en));
+if(finalErrors.length){
+finalErrors.forEach(w=>{
+const li=document.createElement("li");
+li.textContent=`${w.ru} — ${w.en}`;
+$("resultErrors").appendChild(li);
+});
+}else{
+$("resultErrors").innerHTML="<li>В этой тренировке ошибок не зафиксировано.</li>";
+}
+if(sessionMode==="module"){
+historyData.unshift({
+date:new Date().toLocaleString("ru-RU"),
+module:modules[currentModule].title,
+score,max,firstTryCorrect,total,percent
+});
+}
+finalErrors.forEach(w=>{
+if(!savedMistakes.some(x=>x.en===w.en))savedMistakes.push(w);
+});
+if(sessionMode==="mistakes"){
+const completed=new Set(queue.filter(w=>!errors.some(e=>e.en===w.en)).map(w=>w.en));
+savedMistakes=savedMistakes.filter(w=>!completed.has(w.en));
+}
+save();
+show("result");
+refreshHome();
+$("repeatErrorsBtn").disabled=finalErrors.length===0;
+}
 
-        if (errors.length > 0) {
-          let errorText = "⚠️ Слова, в которых ты ошибся:\n\n";
-          errors.forEach(w => { errorText += "• " + w.ru + " — " + w.en + "\n"; });
-          errorText += "\nСейчас повторим именно их!";
-          alert(errorText);
-          startReplay();
-        } else {
-          alert("🌟 Ни одной ошибки — идеально!");
-          backToModules();
-        }
-      }
+$("repeatErrorsBtn").onclick=()=>{
+const list=queue.filter(w=>errors.some(e=>e.en===w.en));
+if(!list.length)return;
+queue=list;
+sessionMode="mistakes";
+startRound();
+};
 
-      function backToModules() {
-        document.getElementById('game').style.display = "none";
-        buildModuleButtons();
-        document.getElementById('modules').style.display = "block";
-      }
-    </script>
-  </body>
+$("resultHomeBtn").onclick=()=>{
+refreshHome();
+show("home");
+};
+
+$("mistakesBtn").onclick=beginMistakes;
+
+$("exitBtn").onclick=()=>{
+if(recognition){try{recognition.abort();}catch(e){}}
+speechSynthesis?.cancel?.();
+refreshHome();
+show("home");
+};
+
+$("historyBtn").onclick=()=>{
+renderHistory();
+show("history");
+};
+
+$("historyHomeBtn").onclick=()=>{
+refreshHome();
+show("home");
+};
+
+function renderHistory(){
+if(!historyData.length){
+$("historyContent").innerHTML="<p class='muted'>Пока нет завершённых тренировок.</p>";
+return;
+}
+$("historyContent").innerHTML=historyData.map(x=>`
+<div class="status">
+<b>${escapeHtml(x.module)}</b><br>
+<span class="small muted">${escapeHtml(x.date)}</span><br>
+Баллы: ${x.score}/${x.max} · С первой попытки: ${x.firstTryCorrect}/${x.total} · ${x.percent}%
+</div>`).join("");
+}
+
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+$("clearHistoryBtn").onclick=()=>{
+if(confirm("Удалить историю и список сложных слов на этом устройстве?")){
+historyData=[];
+savedMistakes=[];
+save();
+refreshHome();
+}
+};
+</script>
+</body>
 </html>
