@@ -3,128 +3,223 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Family Trainer — тренажёр по Spotlight 6</title>
+    <title>Английский в фокусе — тренажёр произношения</title>
     <style>
-      body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f0f8ff; }
-      .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 20px auto; max-width: 380px; }
-      h1 { color: #333; font-size: 22px; }
-      h2 { color: #2c3e50; font-size: 18px; }
-      p { font-size: 26px; font-weight: bold; color: #2c3e50; }
-      input { padding: 12px; font-size: 16px; width: 200px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
-      button { padding: 12px 20px; font-size: 16px; margin: 6px; border: none; border-radius: 8px; cursor: pointer; }
-      .btn-listen { background-color: #3498db; color: white; }
-      .btn-say { background-color: #e74c3c; color: white; }
-      .btn-module { background-color: #9b59b6; color: white; display: block; width: 90%; margin: 8px auto; }
-      .score { font-size: 20px; color: #2ecc71; font-weight: bold; margin-top: 15px; }
-      #status { font-size: 15px; font-weight: bold; min-height: 20px; margin-top: 10px; }
-      .ok { color: #27ae60; }
-      .fail { color: #e74c3c; }
-      .progress { font-size: 14px; color: #7f8c8d; margin-bottom: 5px; }
+      :root {
+        --purple: #7c3aed;
+        --purple-dark: #5b21b6;
+        --purple-light: #ede9fe;
+        --navy: #1e1b4b;
+        --text: #37351e;
+        --text: #3b3a52;
+        --muted: #8b89a3;
+        --ok: #16a34a;
+        --fail: #dc2626;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        background: linear-gradient(180deg, #f3f0fd 0%, #eef2f8 40%, #e9f0f6 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .wrap { width: 100%; max-width: 560px; }
+      .topbar {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 14px;
+      }
+      .eyebrow {
+        font-size: 15px; letter-spacing: 3px; font-weight: 800;
+        color: #a1a0b8; text-transform: uppercase; line-height: 1.35;
+        margin: 0;
+      }
+      .badge {
+        background: var(--purple-light); color: var(--purple-dark);
+        padding: 10px 16px; border-radius: 14px;
+        font-size: 14px; font-weight: 600; white-space: nowrap;
+      }
+      h1.title { font-size: 40px; margin: 2px 0 18px; color: #14122b; letter-spacing: -0.5px; }
+      .card {
+        background: #ffffff; border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(60, 40, 120, 0.08);
+        padding: 26px 22px;
+        margin-bottom: 22px;
+      }
+      h2 { font-size: 26px; color: #14122b; margin: 0 0 10px; letter-spacing: -0.3px; }
+      .lead { font-size: 17px; color: #5f5d7a; margin: 0 0 18px; line-height: 1.5; }
+      label { display: block; font-size: 15px; font-weight: 700; color: #14122b; margin-bottom: 6px; }
+      label span { font-weight: 400; color: #8b89a3; }
+      input {
+        width: 100%; padding: 14px 16px; font-size: 16px;
+        border: 1.5px solid #dcdbe8; border-radius: 14px;
+        margin-bottom: 14px; outline: none; background: #fff; color: #14122b;
+      }
+      input:focus { border-color: var(--purple); }
+      input::placeholder { color: #b6b4c8; }
+      .btn {
+        padding: 15px 26px; font-size: 17px; font-weight: 700;
+        border: none; border-radius: 999px; cursor: pointer;
+        transition: transform 0.05s ease;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn-primary { background: var(--purple); color: #fff; }
+      .btn-primary:hover { background: var(--purple-dark); }
+      .btn-ghost {
+        background: #fff; color: var(--purple); border: 1.5px solid #ddd6fe;
+      }
+      .btn-block { display: block; width: 100%; margin: 8px 0; }
+      .hint { font-size: 14px; color: #8b89a3; line-height: 1.55; margin-top: 16px; }
+      .module-btn {
+        display: block; width: 100%; text-align: left;
+        background: #faf9ff; border: 1.5px solid #ece8fc;
+        color: #14122b; font-size: 15.5px; font-weight: 600;
+        padding: 14px 16px; border-radius: 14px; margin: 8px 0; cursor: pointer;
+      }
+      .module-btn:hover { border-color: var(--purple); background: var(--purple-light); }
+      .module-btn small { display: block; font-weight: 400; color: #8b89a3; margin-top: 2px; }
+      .progress { font-size: 13.5px; color: #8b89a3; margin: 0 0 10px; }
+      .word-ru { font-size: 17px; font-weight: 600; color: #8b89a3; margin: 6px 0 0; }
+      .word-en { font-size: 34px; font-weight: 800; color: #14122b; margin: 2px 0 14px; letter-spacing: -0.5px; }
+      #status { font-size: 15px; font-weight: 600; min-height: 22px; margin: 10px 0 4px; }
+      .ok { color: var(--ok); }
+      .fail { color: var(--fail); }
+      .row { display: flex; gap: 10px; }
+      .row .btn { flex: 1; }
+      .scoreline { font-size: 16px; font-weight: 700; color: #14122b; margin-top: 14px; }
+      .scoreline span { color: var(--purple); }
+      footer {
+        text-align: center; font-size: 13.5px; color: #8b89a3;
+        padding: 6px 10px 20px; line-height: 1.5;
+      }
+      .hidden { display: none !important; }
     </style>
   </head>
   <body>
+    <div class="wrap">
 
-    <!-- Экран входа -->
-    <div id="login" class="card">
-      <h1>🗣️ Тренажёр по английскому</h1>
-      <p style="font-size: 16px;">Введи имя и класс, чтобы начать</p>
-      <input id="inpName" type="text" placeholder="Имя (например, Аня)">
-      <br>
-      <input id="inpGrade" type="text" placeholder="Класс (например, 6а)">
-      <br><br>
-      <button class="btn-listen" onclick="startGame()">Начать игру</button>
-    </div>
+      <!-- Шапка -->
+      <div class="topbar">
+        <p class="eyebrow">ENGLISH PRONUNCIATION<br>PRACTICE</p>
+        <div class="badge">Spotlight 6 · 10 модулей</div>
+      </div>
+      <h1 class="title">Английский в фокусе</h1>
 
-    <!-- Экран выбора модуля -->
-    <div id="modules" class="card" style="display: none;">
-      <h1>Выбери модуль</h1>
-      <p id="greeting" style="font-size: 16px;"></p>
-      <div id="moduleButtons"></div>
-    </div>
+      <!-- Экран входа -->
+      <div id="login" class="card">
+        <h2>Тренируй английское произношение!</h2>
+        <p class="lead">Слушай слово, произноси его вслух и смотри, как меняется твой результат.</p>
 
-    <!-- Игровая часть -->
-    <div id="game" class="card" style="display: none;">
-      <h2 id="moduleTitle"></h2>
-      <p class="progress" id="progress"></p>
-      <p id="ruWord"></p>
-      <p id="enWord"></p>
+        <label for="inpName">Имя</label>
+        <input id="inpName" type="text" placeholder="Например, Аня">
 
-      <div id="status"></div>
+        <label for="inpGrade">Класс <span>(необязательно)</span></label>
+        <input id="inpGrade" type="text" placeholder="Например, 6А">
 
-      <button class="btn-listen" onclick="speak()">🔊 Послушать слово</button>
-      <br>
-      <button class="btn-say" onclick="startRecognition()">🎤 Сказать слово</button>
+        <button class="btn btn-primary btn-block" onclick="startGame()">Начать тренировку</button>
 
-      <p class="score">Счёт: <span id="score">0</span></p>
+        <p class="hint">Для распознавания речи разреши доступ к микрофону. Обычно функция работает в поддерживаемых браузерах, например Chrome, при подключении по HTTPS или на localhost.</p>
+      </div>
+
+      <!-- Экран выбора модуля -->
+      <div id="modules" class="card hidden">
+        <h2>Выбери модуль</h2>
+        <p class="lead" id="greeting"></p>
+        <div id="moduleButtons"></div>
+      </div>
+
+      <!-- Игровая часть -->
+      <div id="game" class="card hidden">
+        <p class="progress" id="progress"></p>
+        <h2 id="moduleTitle" style="font-size:20px;"></h2>
+        <p class="word-ru" id="ruWord"></p>
+        <p class="word-en" id="enWord"></p>
+
+        <div id="status"></div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-ghost" onclick="speak()">🔊 Послушать</button>
+          <button class="btn btn-primary" onclick="startRecognition()">🎤 Сказать</button>
+        </div>
+
+        <p class="scoreline">Правильно: <span id="score">0</span></p>
+      </div>
+
+      <footer>
+        Английский в фокусе (Spotlight 6) · Учебный проект по английскому языку · Данные занятий хранятся в браузере на этом устройстве.
+      </footer>
     </div>
 
     <script>
       // Все модули Spotlight 6
       const modules = [
-        { title: "Модуль 1: Семья (Who's who?)", words: [
+        { title: "Модуль 1: Семья", sub: "Who's who?", words: [
           {ru: "мама", en: "mom"}, {ru: "папа", en: "dad"},
           {ru: "мать", en: "mother"}, {ru: "отец", en: "father"},
           {ru: "сестра", en: "sister"}, {ru: "брат", en: "brother"},
           {ru: "бабушка", en: "grandmother"}, {ru: "дедушка", en: "grandfather"},
           {ru: "дядя", en: "uncle"}, {ru: "тётя", en: "aunt"}
         ]},
-        { title: "Модуль 2: Здесь и сейчас (Here we are!)", words: [
+        { title: "Модуль 2: Здесь и сейчас", sub: "Here we are!", words: [
           {ru: "день рождения", en: "birthday"}, {ru: "вечеринка", en: "party"},
           {ru: "спальня", en: "bedroom"}, {ru: "кухня", en: "kitchen"},
           {ru: "ванная", en: "bathroom"}, {ru: "гостиная", en: "living room"},
           {ru: "сад", en: "garden"}, {ru: "супермаркет", en: "supermarket"},
           {ru: "библиотека", en: "library"}, {ru: "кино", en: "cinema"}
         ]},
-        { title: "Модуль 3: В движении (Getting around)", words: [
+        { title: "Модуль 3: В движении", sub: "Getting around", words: [
           {ru: "автобус", en: "bus"}, {ru: "поезд", en: "train"},
           {ru: "самолёт", en: "plane"}, {ru: "машина", en: "car"},
           {ru: "велосипед", en: "bike"}, {ru: "метро", en: "underground"},
           {ru: "паром", en: "ferry"}, {ru: "аэропорт", en: "airport"},
           {ru: "станция", en: "station"}, {ru: "билет", en: "ticket"}
         ]},
-        { title: "Модуль 4: Распорядок дня (Day after day)", words: [
+        { title: "Модуль 4: Распорядок дня", sub: "Day after day", words: [
           {ru: "завтрак", en: "breakfast"}, {ru: "обед", en: "lunch"},
           {ru: "ужин", en: "dinner"}, {ru: "домашняя работа", en: "homework"},
           {ru: "душ", en: "shower"}, {ru: "школа", en: "school"},
           {ru: "прогулка", en: "walk"}, {ru: "сон", en: "sleep"},
           {ru: "будильник", en: "alarm clock"}, {ru: "выходные", en: "weekend"}
         ]},
-        { title: "Модуль 5: Праздники (Feasts)", words: [
+        { title: "Модуль 5: Праздники", sub: "Feasts", words: [
           {ru: "день рождения", en: "birthday"}, {ru: "вечеринка", en: "party"},
           {ru: "торт", en: "cake"}, {ru: "свечи", en: "candles"},
           {ru: "шарики", en: "balloons"}, {ru: "подарки", en: "presents"},
           {ru: "фейерверк", en: "fireworks"}, {ru: "гости", en: "guests"},
           {ru: "украшения", en: "decorations"}, {ru: "праздновать", en: "celebrate"}
         ]},
-        { title: "Модуль 6: Досуг (Leisure activities)", words: [
+        { title: "Модуль 6: Досуг", sub: "Leisure activities", words: [
           {ru: "шахматы", en: "chess"}, {ru: "танцы", en: "dancing"},
           {ru: "плавание", en: "swimming"}, {ru: "езда на велосипеде", en: "cycling"},
           {ru: "скейтборд", en: "skateboarding"}, {ru: "чтение", en: "reading"},
           {ru: "футбол", en: "football"}, {ru: "баскетбол", en: "basketball"},
           {ru: "теннис", en: "tennis"}, {ru: "хобби", en: "hobby"}
         ]},
-        { title: "Модуль 7: Тогда и сейчас (Now and then)", words: [
+        { title: "Модуль 7: Тогда и сейчас", sub: "Now and then", words: [
           {ru: "вчера", en: "yesterday"}, {ru: "замок", en: "castle"},
           {ru: "рыцарь", en: "knight"}, {ru: "король", en: "king"},
           {ru: "королева", en: "queen"}, {ru: "свеча", en: "candle"},
           {ru: "лошадь", en: "horse"}, {ru: "деревня", en: "village"},
           {ru: "город", en: "town"}, {ru: "река", en: "river"}
         ]},
-        { title: "Модуль 8: Правила (Rules and regulations)", words: [
+        { title: "Модуль 8: Правила", sub: "Rules and regulations", words: [
           {ru: "тихо", en: "quiet"}, {ru: "мусор", en: "litter"},
           {ru: "правила", en: "rules"}, {ru: "опасность", en: "danger"},
           {ru: "разрешено", en: "allowed"}, {ru: "вежливый", en: "polite"},
           {ru: "осторожный", en: "careful"}, {ru: "порядок", en: "order"},
           {ru: "запрещено", en: "forbidden"}, {ru: "свободно", en: "free"}
         ]},
-        { title: "Модуль 9: Еда и напитки (Food and refreshments)", words: [
+        { title: "Модуль 9: Еда и напитки", sub: "Food and refreshments", words: [
           {ru: "хлеб", en: "bread"}, {ru: "сыр", en: "cheese"},
           {ru: "масло", en: "butter"}, {ru: "яйца", en: "eggs"},
           {ru: "молоко", en: "milk"}, {ru: "сахар", en: "sugar"},
           {ru: "рис", en: "rice"}, {ru: "курица", en: "chicken"},
           {ru: "яблоко", en: "apple"}, {ru: "апельсин", en: "orange"}
         ]},
-        { title: "Модуль 10: Каникулы (Holiday time)", words: [
+        { title: "Модуль 10: Каникулы", sub: "Holiday time", words: [
           {ru: "каникулы", en: "holiday"}, {ru: "пляж", en: "beach"},
           {ru: "море", en: "sea"}, {ru: "песок", en: "sand"},
           {ru: "отель", en: "hotel"}, {ru: "плавание", en: "swimming"},
@@ -134,20 +229,24 @@
       ];
 
       let currentModule = null;
-      let currentWords = [];   // слова текущего прохода (обычный или повтор ошибок)
+      let currentWords = [];
       let currentIndex = 0;
       let score = 0;
       let playerName = "";
       let playerGrade = "";
-      let errors = [];         // словарь ошибок
-      let isReplay = false;    // идёт ли сейчас повтор ошибок
-      let totalTried = 0;      // сколько всего попыток
+      let errors = [];
+      let isReplay = false;
 
       const ruWordEl = document.getElementById('ruWord');
       const enWordEl = document.getElementById('enWord');
       const scoreEl = document.getElementById('score');
       const statusEl = document.getElementById('status');
       const progressEl = document.getElementById('progress');
+
+      function show(id) {
+        ['login','modules','game'].forEach(s => document.getElementById(s).classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+      }
 
       // Экран входа
       function startGame() {
@@ -159,10 +258,9 @@
         }
         playerName = name;
         playerGrade = grade;
-        document.getElementById('login').style.display = "none";
         document.getElementById('greeting').innerText = "Привет, " + playerName + "! Выбирай модуль:";
         buildModuleButtons();
-        document.getElementById('modules').style.display = "block";
+        show('modules');
       }
 
       function buildModuleButtons() {
@@ -170,8 +268,8 @@
         box.innerHTML = "";
         modules.forEach((m, i) => {
           const btn = document.createElement('button');
-          btn.className = "btn-module";
-          btn.innerText = m.title;
+          btn.className = "module-btn";
+          btn.innerHTML = m.title + " <small>" + m.sub + "</small>";
           btn.onclick = () => startModule(i);
           box.appendChild(btn);
         });
@@ -182,12 +280,10 @@
         currentWords = currentModule.words;
         currentIndex = 0;
         score = 0;
-        totalTried = 0;
         errors = [];
         isReplay = false;
-        document.getElementById('moduleTitle').innerText = currentModule.title;
-        document.getElementById('modules').style.display = "none";
-        document.getElementById('game').style.display = "block";
+        document.getElementById('moduleTitle').innerText = currentModule.title + " · " + currentModule.sub;
+        show('game');
         scoreEl.innerText = score;
         updateWord();
       }
@@ -197,11 +293,10 @@
         currentWords = errors.slice();
         currentIndex = 0;
         score = 0;
-        totalTried = 0;
         errors = [];
         isReplay = true;
-        document.getElementById('moduleTitle').innerText = "🔁 Повторяем сложные слова";
-        document.getElementById('game').style.display = "block";
+        document.getElementById('moduleTitle').innerText = "Повторяем сложные слова";
+        show('game');
         scoreEl.innerText = score;
         updateWord();
       }
@@ -251,22 +346,17 @@
           const correctText = enWordEl.innerText.toLowerCase();
           const currentWord = currentWords[currentIndex];
 
-          totalTried++;
-
           if (spokenText.includes(correctText) || similar(spokenText, correctText)) {
             score++;
             scoreEl.innerText = score;
-            // Статус без окна — игра сразу идёт дальше
             statusEl.innerText = "✅ Правильно! Ты сказала: " + spokenText;
             statusEl.className = "ok";
           } else {
-            // Запоминаем ошибку и всё равно переходим дальше
             errors.push(currentWord);
             statusEl.innerText = '❌ Я услышала: "' + spokenText + '". Правильно: ' + correctText;
             statusEl.className = "fail";
           }
 
-          // Переходим к следующему слову в любом случае
           currentIndex++;
           if (currentIndex >= currentWords.length) {
             finishRound();
@@ -287,9 +377,8 @@
         const total = currentWords.length;
 
         if (isReplay) {
-          // Повтор завершён — возвращаемся к модулям
           alert(
-            "🔁 Повтор завершён!\n\n" +
+            "Повтор завершён!\n\n" +
             "Имя: " + playerName + "\n" +
             "Правильно с 1-й попытки: " + score + " из " + total
           );
@@ -307,7 +396,7 @@
         );
 
         if (errors.length > 0) {
-          let errorText = "⚠️ Слова, в которых ты ошибся:\n\n";
+          let errorText = "Слова, в которых ты ошибся:\n\n";
           errors.forEach(w => { errorText += "• " + w.ru + " — " + w.en + "\n"; });
           errorText += "\nСейчас повторим именно их!";
           alert(errorText);
@@ -319,9 +408,8 @@
       }
 
       function backToModules() {
-        document.getElementById('game').style.display = "none";
         buildModuleButtons();
-        document.getElementById('modules').style.display = "block";
+        show('modules');
       }
     </script>
   </body>
